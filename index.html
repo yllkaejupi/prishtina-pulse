@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prishtina Pulse</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js from a CDN: no install or build step needed -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+</head>
+<body>
+  <header>
+    <h1>Prishtina Pulse</h1>
+    <p>New businesses registered in Kosovo, by municipality and sector (2018–2023)</p>
+  </header>
+
+  <!-- Shows load errors on the page instead of only in the console -->
+  <div id="page-error" class="load-error" hidden></div>
+  <script>
+    function showPageError(message) {
+      const box = document.getElementById("page-error");
+      let hint = "";
+      if (location.protocol === "file:") {
+        hint = " You opened the file directly. Use Live Server or `python -m http.server`, because browsers block fetch() on file:// pages.";
+      }
+      box.textContent = "Something went wrong: " + message + hint;
+      box.hidden = false;
+    }
+    window.addEventListener("error", e => showPageError(e.message));
+    window.addEventListener("unhandledrejection", e => showPageError(e.reason?.message ?? String(e.reason)));
+
+    // A missing module file (e.g. data.js) fails silently, so main.js sets
+    // window.dashboardReady at the very end, and we check for it here.
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        if (!window.dashboardReady && document.getElementById("page-error").hidden) {
+          showPageError("the dashboard didn't start. Press F12 and check the Console tab for a red error. " +
+            "Usually one of these files is missing from the folder: main.js, data.js, insights.js, map.js, data.json, municipalities.json.");
+        }
+      }, 3000);
+    });
+  </script>
+
+  <main>
+    <section class="controls">
+      <label>
+        Compare Prishtinë with
+        <select id="municipality-select"></select>
+      </label>
+      <label>
+        Sector
+        <select id="sector-select"></select>
+      </label>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <span class="stat-label">Total registrations in Prishtinë</span>
+        <span class="stat-value" id="stat-total">–</span>
+        <span class="stat-sub">2018 Q3 – 2023 Q4</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Prishtinë's share of Kosovo</span>
+        <span class="stat-value" id="stat-share">–</span>
+        <span class="stat-sub">of all new registrations</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label" id="stat-compare-label">Compared with –</span>
+        <span class="stat-value" id="stat-compare">–</span>
+        <span class="stat-sub">registrations over the period</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Growth in Prishtinë</span>
+        <span class="stat-value" id="stat-growth">–</span>
+        <span class="stat-sub">avg per quarter, 2022–23 vs 2019–20</span>
+      </div>
+    </section>
+
+    <section class="card map-card">
+      <h2 id="map-title">Growth by municipality</h2>
+      <p class="map-sub">Average new businesses per quarter, 2022–23 vs 2019–20. Click a municipality to compare it with Prishtinë.</p>
+
+      <div id="map-wrapper">
+        <div id="map"></div>
+        <div id="map-tooltip" hidden>
+          <div class="tt-name"></div>
+          <div class="tt-growth"></div>
+          <div class="tt-detail"></div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-scale">
+          <div id="legend-bar"></div>
+          <div class="legend-labels">
+            <span>−50% or less</span><span>0%</span><span>+50% or more</span>
+          </div>
+        </div>
+        <div class="legend-item"><span id="legend-nodata" class="swatch"></span> Too few to compare</div>
+        <div class="legend-item"><span class="swatch outline focus"></span> Prishtinë</div>
+        <div class="legend-item"><span class="swatch outline selected"></span> Compared municipality</div>
+      </div>
+      <p class="note">Boundaries: geoBoundaries / © OpenStreetMap contributors (CC BY-SA).</p>
+    </section>
+
+    <section class="card">
+      <h2 id="chart-title">New registrations per quarter</h2>
+      <div class="chart-wrapper">
+        <canvas id="trend-chart"></canvas>
+      </div>
+      <p class="note">Source: Kosovo Agency of Statistics (ASKdata). Gaps = data not available.</p>
+      <p class="note warning" id="sector-warning" hidden>
+        Per-sector numbers for 2023 Q1–Q3 are hidden: they look scrambled in the source data.
+      </p>
+    </section>
+
+    <section class="insights">
+      <h2>What the data says</h2>
+      <ul id="insights-list"></ul>
+    </section>
+  </main>
+
+  <!-- type="module" lets us use top-level await, and the script runs after the HTML is parsed -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>
