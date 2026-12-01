@@ -89,6 +89,6 @@ if missing_in_data or missing_on_map:
 
 with open(OUTPUT, "w", encoding="utf-8") as f:
     json.dump({"type": "FeatureCollection", "features": features},
-              f, ensure_ascii=False, separators=(",", ":"))
+              f, ensure_ascii=False, indent=2)
 
 print(f"Wrote {OUTPUT}: {len(features)} municipalities, all names match data.json")
