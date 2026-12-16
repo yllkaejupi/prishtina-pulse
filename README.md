@@ -41,6 +41,13 @@ Real open data is messy. These were the main issues:
 5. **Name mismatches.** 17 of 38 municipality names differ between the map file and the statistics ("Pristina" vs "Prishtinë", and "Drenas" vs "Gllogoc" for the same municipality). **Fix:** a name mapping, plus a check that stops the script if any name doesn't match.
 6. **Polygon winding order.** D3 expects outer rings drawn clockwise. The source GeoJSON uses the opposite, which would make D3 fill the whole world *except* Kosovo. **Fix:** rings are reversed during preprocessing, using the shoelace formula to detect their direction.
 
+### Known issues I haven't fixed yet
+
+While reviewing the project I found two more problems in the source data:
+
+7. **2020 Q1 is an exact copy of 2019 Q3.** All 722 values (38 municipalities × 19 sectors) are identical, which can't happen naturally. It's most likely an export error in the source.
+8. **Agriculture is 0 everywhere for five quarters** (2019 Q2 – 2020 Q2). These are zeros, not missing values, so agriculture growth is overstated.
+
 ## Tech stack
 
 - **Vanilla JavaScript** (ES modules, no framework or build step)
@@ -101,3 +108,4 @@ python scripts/prepare_map.py scripts/raw/municipalities.geojson data.json munic
 - Add the "closed businesses" table to show **net** growth (new minus closed)
 - Make the insights react to the sector filter
 - Extend the data to 2024–2025 when ASK publishes it
+- Exclude the duplicated and partial quarters from the growth windows
