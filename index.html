@@ -115,6 +115,22 @@
       </p>
     </section>
 
+    <section class="card top-card">
+      <h2>Top 5 municipalities</h2>
+      <label>
+        Year
+        <select id="top-year">
+          <option>2019</option>
+          <option>2020</option>
+          <option>2021</option>
+          <option selected>2022</option>
+          <option>2023</option>
+        </select>
+      </label>
+      <ol id="top-list"></ol>
+      <p class="note" id="top-status"></p>
+    </section>
+
     <section class="insights">
       <h2>What the data says</h2>
       <ul id="insights-list"></ul>
@@ -123,5 +139,6 @@
 
   <!-- type="module" lets us use top-level await, and the script runs after the HTML is parsed -->
   <script type="module" src="main.js"></script>
+  <script type="module" src="top.js"></script>
 </body>
 </html>

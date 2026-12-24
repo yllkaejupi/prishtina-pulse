@@ -269,3 +269,11 @@ main {
   line-height: 1.45;
   color: #3b4252;
 }
+
+.top-card { margin-top: 1rem; }
+
+#top-list {
+  margin: 1rem 0 0;
+  padding-left: 1.5rem;
+  line-height: 1.8;
+}
