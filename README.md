@@ -2,7 +2,9 @@
 
 **Where are new businesses opening in Kosovo?** An interactive dashboard that explores new business registrations across Kosovo's 38 municipalities from 2018 to 2023, with a focus on Prishtina.
 
-🔗 **Live demo:** https://yllkaejupi.github.io/prishtina-pulse/
+**Live demo:** https://yllkaejupi.github.io/prishtina-pulse/
+
+**API:** [prishtina-pulse-api](https://github.com/yllkaejupi/prishtina-pulse-api), a REST API I built with Node.js and Express
 
 ![Prishtina Pulse dashboard](docs/screenshot.png)
 
@@ -14,6 +16,7 @@
 - **Trend chart** comparing Prishtina with any other municipality, quarter by quarter.
 - **Sector filter** covering 19 economic sectors (IT, retail, construction, …). The map, chart and cards all update together.
 - **Summary cards**: total registrations, Prishtina's share of Kosovo, comparison ratio, and growth.
+- **Top 5 ranking** of municipalities by year, loaded from my own REST API.
 - **Auto-generated insights**: JavaScript rules scan the data and write plain-language findings. The wording changes when the results do.
 
 ## Key findings
@@ -53,8 +56,15 @@ While reviewing the project I found two more problems in the source data:
 - **Vanilla JavaScript** (ES modules, no framework or build step)
 - **[D3.js](https://d3js.org/)** for the map (projection, data join, color scale)
 - **[Chart.js](https://www.chartjs.org/)** for the trend chart
+- **Node.js + Express** for the [REST API](https://github.com/yllkaejupi/prishtina-pulse-api) behind the Top 5 ranking
 - **Python + pandas** for one-time data cleaning and preprocessing
-- **GitHub Pages** for hosting
+- **GitHub Pages** for hosting the dashboard, **Render** for hosting the API
+
+### How the parts work together
+
+The map, chart, cards and insights read `data.json` directly in the browser. The Top 5 card asks the API, which calculates the ranking on the server and returns JSON. If the API isn't available, only that card shows a message and the rest keeps working.
+
+The API runs on a free plan and sleeps when nobody uses it, so the ranking can take about a minute to appear the first time.
 
 ## Project structure
 
@@ -65,6 +75,7 @@ While reviewing the project I found two more problems in the source data:
 ├── data.js               Loads data.json and exports helper functions
 ├── insights.js           Rules that generate the insight sentences
 ├── map.js                D3 map, tooltip and legend
+├── top.js                Top 5 card, loaded from the API
 ├── data.json             Cleaned statistics (generated)
 ├── municipalities.json   Cleaned boundaries (generated)
 ├── docs/
@@ -102,10 +113,12 @@ python scripts/prepare_map.py scripts/raw/municipalities.geojson data.json munic
 - Chart.js: create a chart once, then update its data
 - Data storytelling: picking metrics the data can actually support, and being upfront about its flaws
 - Defensive frontend code: clear error messages when a file fails to load
+- Connecting a frontend to my own API with `fetch()`, including loading and error states
 
 ## Possible next steps
 
 - Add the "closed businesses" table to show **net** growth (new minus closed)
 - Make the insights react to the sector filter
 - Extend the data to 2024–2025 when ASK publishes it
+- Load more of the dashboard from the API
 - Exclude the duplicated and partial quarters from the growth windows
